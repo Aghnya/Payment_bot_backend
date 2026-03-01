@@ -4,6 +4,7 @@ const router = express.Router()
 let crypto = require('crypto')
 require('dotenv').config();
 let domain = process.env.domainbot;
+let db = require('../firebase.js')
 
 // middleware that is specific to this router
 
@@ -11,6 +12,7 @@ let domain = process.env.domainbot;
 
 // define the home page route
 router.post('/', express.raw({ type: 'application/json' }), async (req, res) => {
+  console.log("payment validation request received from razorpay");
   let secret = process.env.Secret;
   let rawBody = req.body;
   let signature = req.headers["x-razorpay-signature"]
@@ -27,7 +29,7 @@ router.post('/', express.raw({ type: 'application/json' }), async (req, res) => 
       status: 'payment_done',
     }, { merge: true });
 
-    let b = await fetch(`${domainbot}/bot/paymentdone`, {
+    let b = await fetch(`${domain}/bot/paymentdone`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -39,6 +41,7 @@ router.post('/', express.raw({ type: 'application/json' }), async (req, res) => 
         secretOwn: process.env.SecretOwn,
       })
     })
+    console.log("POST sent");
 
   }
   else if (digest != signature) {
